@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein digitales Vorzimmer: was DJ Tools bei mir verändert hat</title>
+<meta name="description" content="Von der ersten Anfrage bis zur bezahlten Rechnung an einem Ort: wie ich mir als DJ ein eigenes Büroprogramm gebaut habe und was es mir im Alltag abnimmt.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c0d0f">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mein digitales Vorzimmer">
+<meta property="og:description" content="Was DJ Tools bei mir verändert hat. Von der ersten Anfrage bis zur bezahlten Rechnung an einem Ort.">
+<meta property="og:image" content="https://matthiaetim.github.io/digitales-vorzimmer/assets/img/vorschau.jpg">
+<meta property="og:url" content="https://matthiaetim.github.io/digitales-vorzimmer/">
+<meta property="og:locale" content="de_DE">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Dieselbe Gestaltung wie DJ Tools (Glas-Look): neutraler dunkler Grund, drei unscharfe Lichter
+     in Messing, Glut und Blau, durchscheinende Schalen mit festem Kern für alles, was gelesen
+     wird. Inter für Text, die Mono-Schrift des Systems nur für Zahlen. */
+  @font-face {
+    font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("assets/fonts/Inter-Regular.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Inter"; font-style: normal; font-weight: 500 700; font-display: swap;
+    src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2");
+  }
+
+  :root {
+    --grund: #0c0d0f;
+    --glas: rgba(255, 255, 255, 0.06);
+    --glas-kante: rgba(255, 255, 255, 0.12);
+    --glas-schatten: inset 0 1px 0 var(--glas-kante), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+    --kern: rgba(13, 14, 16, 0.7);
+    --ton: 255, 255, 255;
+    --haar: rgba(255, 255, 255, 0.08);
+    --text: #f3efe8;
+    --leise: #a9abb0;
+    --blass: #85878e;
+    --messing: #e6b96c;
+    --glut: #ff6f4a;
+    --l1: rgba(222, 160, 78, 0.62);
+    --l2: rgba(224, 92, 56, 0.5);
+    --l3: rgba(58, 74, 118, 0.55);
+    --weich: cubic-bezier(0.23, 1, 0.32, 1);
+    --rand: 12px;
+    --menue: 216px;
+    --lesen: 39rem;
+    --weit: 67.5rem;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--grund); color-scheme: dark; scroll-behavior: smooth; scroll-padding-top: 32px;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--grund); color: var(--text);
+    font-family: var(--sans); font-size: 1.0625rem; line-height: 1.65; letter-spacing: -0.011em;
+    font-feature-settings: "calt", "ss03"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  ::selection { background: rgba(230, 185, 108, 0.32); color: var(--text); }
+  :focus-visible { outline: 2px solid var(--glut); outline-offset: 3px; border-radius: 6px; }
+  a { color: var(--messing); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  img { display: block; max-width: 100%; height: auto; }
+
+  /* ---------- Lichter ---------- */
+  .licht { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .licht::before {
+    content: ""; position: absolute; inset: -18%;
+    background:
+      radial-gradient(38% 46% at 16% 14%, var(--l1), transparent 72%),
+      radial-gradient(34% 42% at 90% 22%, var(--l2), transparent 72%),
+      radial-gradient(46% 52% at 58% 104%, var(--l3), transparent 72%);
+    filter: blur(28px); will-change: transform;
+    animation: licht-wandern 46s ease-in-out infinite alternate;
+  }
+  @keyframes licht-wandern {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+  }
+
+  /* ---------- Menüspalte ---------- */
+  .menue {
+    position: fixed; z-index: 3; left: var(--rand); top: var(--rand); bottom: var(--rand); width: var(--menue);
+    display: flex; flex-direction: column; padding: 14px 10px;
+    background: var(--glas); box-shadow: var(--glas-schatten); border-radius: 20px;
+    -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+  }
+  .menue-kopf { display: flex; align-items: center; height: 44px; padding: 0 9px; margin-bottom: 10px; color: var(--text); text-decoration: none; }
+  .menue-kopf svg { width: 46px; height: auto; }
+  .menue ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .menue-eintrag {
+    display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 11px; border-radius: 11px;
+    color: var(--leise); text-decoration: none; font-size: 0.875rem; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
+    transition: background-color 160ms var(--weich), color 160ms var(--weich);
+  }
+  .menue-eintrag svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    transition: color 160ms var(--weich); }
+  .menue-eintrag:hover { background: rgba(var(--ton), 0.07); color: var(--text); }
+  .menue-eintrag:active { transform: scale(0.98); }
+  .menue-eintrag[aria-current] { background: rgba(var(--ton), 0.1); color: var(--text); box-shadow: inset 0 1px 0 rgba(var(--ton), 0.1); }
+  .menue-eintrag[aria-current] svg { color: var(--messing); }
+  .menue-fuss { margin-top: auto; padding: 12px 11px 2px; border-top: 1px solid rgba(var(--ton), 0.07);
+    font-size: 0.8125rem; line-height: 1.45; color: var(--blass); letter-spacing: -0.005em; }
+  .menue-fuss span { display: block; font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  /* ---------- Seite ---------- */
+  .seite { position: relative; z-index: 1; margin-left: calc(var(--menue) + var(--rand)); padding: 0 32px 96px; }
+  .lesen { max-width: var(--lesen); margin-inline: auto; }
+  .weit { max-width: var(--weit); margin-inline: auto; }
+
+  .kopf { padding-top: clamp(56px, 9vh, 104px); text-align: center; }
+  .kopf-datum { margin: 0 0 14px; font-size: 0.8125rem; font-weight: 500; color: var(--leise); letter-spacing: 0; }
+  .kopf-datum time { font-variant-numeric: tabular-nums; }
+  h1 { margin: 0; font-weight: 500; font-size: clamp(2.375rem, 1.5rem + 3.2vw, 3.75rem); line-height: 1.06; letter-spacing: -0.034em; text-wrap: balance; }
+  h1 span { display: block; margin-top: 14px; font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.4375rem); line-height: 1.3; letter-spacing: -0.02em; color: var(--leise); font-weight: 400; }
+  .vorspann { max-width: 35rem; margin: 30px auto 0; font-size: 1.1875rem; line-height: 1.55; letter-spacing: -0.016em; color: var(--text); text-wrap: pretty; }
+
+  h2 { margin: 0 0 22px; font-weight: 500; font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.0625rem); line-height: 1.16; letter-spacing: -0.028em; text-wrap: balance; }
+  h3 { margin: 0 0 14px; font-weight: 500; font-size: 1.3125rem; line-height: 1.3; letter-spacing: -0.02em; }
+  section { padding-top: clamp(84px, 11vh, 128px); }
+  #funktionen { padding-top: 72px; }
+  p { margin: 0 0 1.15em; text-wrap: pretty; }
+  p:last-child { margin-bottom: 0; }
+  em { font-style: italic; }
+  strong { font-weight: 600; }
+  .gross { font-size: 1.25rem; line-height: 1.55; letter-spacing: -0.018em; }
+
+  /* ---------- Bilder aus dem Programm ---------- */
+  figure { margin: 0; min-width: 0; }
+  .bild { margin-top: 40px; }
+  .bild-rahmen { display: block; padding: 6px; border-radius: 20px; background: var(--glas); box-shadow: var(--glas-schatten); overflow: hidden; }
+  .bild-rahmen img { width: 100%; border-radius: 15px; background: #0c0d0f; }
+  a.bild-rahmen { transition: background-color 200ms var(--weich); }
+  a.bild-rahmen:hover { background: rgba(var(--ton), 0.1); }
+  figcaption { margin-top: 12px; padding: 0 8px; font-size: 0.8125rem; line-height: 1.45; color: var(--blass); letter-spacing: -0.005em; }
+  .kopf + .bild { margin-top: clamp(40px, 6vh, 64px); }
+  .kopf + .bild figcaption { text-align: center; }
+
+  /* ---------- Vergleich Vorher / Heute ---------- */
+  .schale { margin-top: 40px; padding: 14px; border-radius: 20px; background: var(--glas); box-shadow: var(--glas-schatten); }
+  .vergleich { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9375rem; line-height: 1.5; letter-spacing: -0.012em; }
+  .vergleich th, .vergleich td { text-align: left; vertical-align: top; }
+  .vergleich thead th { padding: 4px 18px 12px; font-size: 0.8125rem; font-weight: 500; color: var(--leise); letter-spacing: 0; }
+  .vergleich tbody th, .vergleich tbody td { padding: 15px 18px; background: var(--kern); border-top: 1px solid var(--haar); }
+  .vergleich tbody tr:first-child > * { border-top: 0; }
+  .vergleich tbody tr:first-child > :first-child { border-top-left-radius: 14px; }
+  .vergleich tbody tr:first-child > :last-child { border-top-right-radius: 14px; }
+  .vergleich tbody tr:last-child > :first-child { border-bottom-left-radius: 14px; }
+  .vergleich tbody tr:last-child > :last-child { border-bottom-right-radius: 14px; }
+  .vergleich tbody th { width: 17%; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .vergleich .vorher { width: 25%; color: var(--blass); }
+  .vergleich .heute { color: var(--text); }
+
+  /* ---------- Geld ---------- */
+  .zahlen { width: 100%; margin-top: 30px; border-collapse: collapse; font-size: 0.9375rem; letter-spacing: -0.012em; }
+  .zahlen th, .zahlen td { padding: 12px 0; text-align: left; border-bottom: 1px solid var(--haar); }
+  .zahlen thead th { padding-top: 0; font-size: 0.8125rem; font-weight: 500; color: var(--leise); letter-spacing: 0; }
+  .zahlen tbody th { font-weight: 400; }
+  .zahlen .wofuer { color: var(--leise); }
+  .zahlen .betrag { text-align: right; font-family: var(--mono); font-size: 0.875rem; font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap; }
+  .zahlen thead .betrag { font-family: var(--sans); font-size: 0.8125rem; }
+  .zahlen tfoot th, .zahlen tfoot td { border-bottom: 0; padding-top: 16px; font-weight: 600; color: var(--text); }
+  .zahlen tfoot .betrag { color: var(--messing); font-weight: 500; white-space: normal; }
+  .zahlen tfoot .betrag span { display: inline-block; white-space: nowrap; }
+  .zahlen + p { margin-top: 30px; }
+
+  /* ---------- Postfach-Scan ---------- */
+  .scan > * { min-width: 0; }
+  .scan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem); gap: 56px; align-items: start; margin-top: 8px; }
+  .scan .bild { margin-top: 6px; position: sticky; top: 32px; }
+  .schritte { list-style: none; counter-reset: schritt; margin: 26px 0; padding: 0; }
+  .schritte li { counter-increment: schritt; position: relative; padding: 13px 0 13px 44px; border-top: 1px solid var(--haar); }
+  .schritte li:last-child { border-bottom: 1px solid var(--haar); }
+  .schritte li::before { content: counter(schritt); position: absolute; left: 2px; top: 17px; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.7;
+    font-variant-numeric: tabular-nums; color: var(--messing); }
+
+  /* ---------- Weitere Funktionen ---------- */
+  .funktionen { margin: 8px 0 0; }
+  .funktion { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 8px 40px; padding: 26px 0; border-top: 1px solid var(--haar); }
+  .funktion > * { min-width: 0; }
+  .funktion dt { font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.016em; }
+  .funktion dd { margin: 0; max-width: var(--lesen); color: var(--text); }
+  .funktion .bild { grid-column: 1 / -1; margin-top: 18px; margin-bottom: 14px; max-width: none; }
+
+  /* ---------- Schluss ---------- */
+  .schluss .bild { margin-top: 64px; }
+  .fuss { margin-top: 72px; padding-top: 26px; border-top: 1px solid var(--haar); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px;
+    font-size: 0.8125rem; line-height: 1.5; color: var(--blass); letter-spacing: -0.005em; }
+  .fuss svg { width: 52px; height: auto; color: var(--text); flex: none; }
+  .fuss p { margin: 0; flex: 1 1 18rem; }
+  .fuss nav { display: flex; gap: 20px; }
+  .fuss a { color: var(--leise); }
+
+  /* ---------- Aufbau beim Öffnen (wie das Dashboard: 12px steigen, 45ms versetzt) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .kopf > *, .kopf + .bild { animation: aufbau 520ms var(--weich) backwards; }
+    .kopf > :nth-child(2) { animation-delay: 45ms; }
+    .kopf > :nth-child(3) { animation-delay: 90ms; }
+    .kopf + .bild { animation-delay: 150ms; }
+    @keyframes aufbau { from { opacity: 0; transform: translateY(12px); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .licht::before { animation: none; }
+    .menue-eintrag, .menue-eintrag svg, a.bild-rahmen { transition: none; }
+  }
+
+  /* ---------- Schmaler: Menü als Symbolleiste (wie im Programm) ---------- */
+  @media (max-width: 1160px) {
+    :root { --menue: 60px; }
+    .menue { padding: 14px 8px; align-items: stretch; }
+    .menue-kopf { padding: 0; justify-content: center; }
+    .menue-kopf svg { width: 38px; }
+    .menue-eintrag { padding: 0; justify-content: center; }
+    .menue-eintrag span, .menue-fuss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .scan { gap: 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); }
+  }
+  @media (max-width: 900px) {
+    .scan { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .scan .bild { position: static; margin-top: 34px; max-width: 30rem; }
+    .funktion { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Telefon: Leiste oben, Tabelle gestapelt, breite Bilder zum Wischen ---------- */
+  @media (max-width: 700px) {
+    body { font-size: 1rem; }
+    html { scroll-padding-top: 84px; }
+    .menue { left: var(--rand); right: var(--rand); top: var(--rand); bottom: auto; width: auto; height: 56px; flex-direction: row; align-items: center; padding: 0 8px 0 16px; border-radius: 18px; }
+    .menue-kopf { margin: 0 6px 0 0; height: auto; }
+    .menue-kopf svg { width: 44px; }
+    .menue ul { display: flex; gap: 0; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+    .menue ul::-webkit-scrollbar { display: none; }
+    .menue li:first-child { display: none; }
+    .menue-eintrag { width: 36px; flex: none; }
+    .seite { margin-left: 0; padding: 68px 18px 72px; }
+    .kopf { padding-top: 44px; }
+    .vorspann { font-size: 1.0625rem; }
+    .gross { font-size: 1.125rem; }
+    .zahlen .betrag { font-size: 0.8125rem; }
+    .zahlen .wofuer { padding-right: 10px; }
+    .schale { padding: 8px; margin-inline: -6px; }
+    .vergleich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vergleich, .vergleich tbody, .vergleich tr, .vergleich th, .vergleich td { display: block; width: auto !important; }
+    .vergleich tbody { background: var(--kern); border-radius: 14px; }
+    .vergleich tbody th, .vergleich tbody td { background: none; border: 0; border-radius: 0 !important; padding: 0 14px; white-space: normal; }
+    .vergleich tbody tr { padding: 16px 0; border-top: 1px solid var(--haar); }
+    .vergleich tbody tr:first-child { border-top: 0; }
+    .vergleich tbody th { font-size: 1rem; margin-bottom: 8px; }
+    .vergleich .vorher { margin-bottom: 8px; }
+    .vergleich .vorher::before, .vergleich .heute::before { content: attr(data-wort); display: block; font-size: 0.75rem; font-weight: 500; color: var(--leise); letter-spacing: 0; margin-bottom: 1px; }
+    .vergleich .heute::before { color: var(--messing); }
+    .bild-quer .bild-rahmen { overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; margin-inline: -6px; }
+    .bild-quer .bild-rahmen img { width: 46rem; max-width: none; }
+    .bild-quer figcaption::after { content: " Zum Ansehen seitlich wischen oder antippen."; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="tim-marke" viewBox="0 0 630 238"><g transform="translate(-19 4)"><path d="M316.000 46.000C316.000 20.595 336.595 0.000 362.000 0.000C387.405 0.000 408.000 20.595 408.000 46.000L408.000 171.000C408.000 177.627 413.373 183.000 420.000 183.000C426.627 183.000 432.000 177.627 432.000 171.000L432.000 46.000C432.000 20.595 452.595 0.000 478.000 0.000C503.405 0.000 524.000 20.595 524.000 46.000L524.000 213.000C524.000 222.389 516.389 230.000 507.000 230.000C497.611 230.000 490.000 222.389 490.000 213.000L490.000 46.000C490.000 39.373 484.627 34.000 478.000 34.000C471.373 34.000 466.000 39.373 466.000 46.000L466.000 171.000C466.000 196.405 445.405 217.000 420.000 217.000C394.595 217.000 374.000 196.405 374.000 171.000L374.000 46.000C374.000 39.373 368.627 34.000 362.000 34.000C355.373 34.000 350.000 39.373 350.000 46.000L350.000 213.000C350.000 222.389 342.389 230.000 333.000 230.000C323.611 230.000 316.000 222.389 316.000 213.000ZM139.000 0.000L198.000 0.000C207.389 0.000 215.000 7.611 215.000 17.000C215.000 26.389 207.389 34.000 198.000 34.000L185.500 34.000L185.500 213.000C185.500 222.389 177.889 230.000 168.500 230.000C159.111 230.000 151.500 222.389 151.500 213.000L151.500 34.000L139.000 34.000C129.611 34.000 122.000 26.389 122.000 17.000C122.000 7.611 129.611 0.000 139.000 0.000ZM241.000 17.000C241.000 7.611 248.611 0.000 258.000 0.000C267.389 0.000 275.000 7.611 275.000 17.000L275.000 213.000C275.000 222.389 267.389 230.000 258.000 230.000C248.611 230.000 241.000 222.389 241.000 213.000ZM551.000 66.500C551.000 57.111 558.611 49.500 568.000 49.500C577.389 49.500 585.000 57.111 585.000 66.500L585.000 163.500C585.000 172.889 577.389 180.500 568.000 180.500C558.611 180.500 551.000 172.889 551.000 163.500ZM82.000 66.500C82.000 57.111 89.611 49.500 99.000 49.500C108.389 49.500 116.000 57.111 116.000 66.500L116.000 163.500C116.000 172.889 108.389 180.500 99.000 180.500C89.611 180.500 82.000 172.889 82.000 163.500ZM645.000 115.000C645.000 124.389 637.389 132.000 628.000 132.000C618.611 132.000 611.000 124.389 611.000 115.000C611.000 105.611 618.611 98.000 628.000 98.000C637.389 98.000 645.000 105.611 645.000 115.000ZM57.000 115.000C57.000 124.389 49.389 132.000 40.000 132.000C30.611 132.000 23.000 124.389 23.000 115.000C23.000 105.611 30.611 98.000 40.000 98.000C49.389 98.000 57.000 105.611 57.000 115.000Z" fill="currentColor"/></g></symbol>
+</svg>
+
+<div class="licht" aria-hidden="true"></div>
+
+<nav class="menue" aria-label="Inhalt">
+  <a class="menue-kopf" href="#anfang" aria-label="Zum Anfang">
+    <svg viewBox="0 0 630 238" role="img" aria-label="TIM"><use href="#tim-marke"/></svg>
+  </a>
+  <ul>
+    <li><a class="menue-eintrag" href="#anfang" title="Anfang"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Anfang</span></a></li>
+    <li><a class="menue-eintrag" href="#vorher" title="Vorher"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Vorher</span></a></li>
+    <li><a class="menue-eintrag" href="#heute" title="Heute"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 9v11"/></svg><span>Heute</span></a></li>
+    <li><a class="menue-eintrag" href="#zeit" title="Zeit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Zeit</span></a></li>
+    <li><a class="menue-eintrag" href="#geld" title="Geld"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.4 4.4 0 1 0 0 6.8"/><path d="M7.5 11h5.5"/><path d="M7.5 13.5h5"/></svg><span>Geld</span></a></li>
+    <li><a class="menue-eintrag" href="#scan" title="Postfach-Scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Postfach-Scan</span></a></li>
+    <li><a class="menue-eintrag" href="#funktionen" title="Funktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg><span>Funktionen</span></a></li>
+    <li><a class="menue-eintrag" href="#vorzimmer" title="Vorzimmer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 17a7 7 0 0 1 14 0z"/><path d="M12 7v3"/><path d="M10 7h4"/></svg><span>Vorzimmer</span></a></li>
+    <li><a class="menue-eintrag" href="#kollegen" title="Für andere DJs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Für andere DJs</span></a></li>
+  </ul>
+  <p class="menue-fuss">Tim Matthiä<span>26.11.2026</span></p>
+</nav>
+
+<main class="seite">
+
+  <header class="kopf weit" id="anfang">
+    <p class="kopf-datum"><time datetime="2026-11-26">26. November 2026</time> · Tim Matthiä</p>
+    <h1>Mein digitales Vorzimmer <span>Was DJ Tools bei mir verändert hat</span></h1>
+    <p class="vorspann">Ich habe mir in drei Monaten ohne Programmierkenntnisse ein eigenes Büroprogramm gebaut. Von der ersten Anfrage bis zur bezahlten Rechnung liegt jetzt alles an einem Ort, zwei Abos sind gekündigt, und ich spare im Jahr grob 50 bis 60 Stunden Büroarbeit.</p>
+  </header>
+
+  <figure class="bild bild-quer weit">
+    <a class="bild-rahmen" href="assets/img/dashboard.webp">
+      <img src="assets/img/dashboard.webp" width="2400" height="2067" alt="Das Dashboard von DJ Tools: Begrüßung „Guten Morgen, Tim“, links die neuen Meldungen aus dem Postfach und die Zu-tun-Liste, rechts Umsatz und die nächsten sieben Tage." fetchpriority="high">
+    </a>
+    <figcaption>Das Dashboard am Morgen. Alle Namen und Zahlen in den Bildern sind erfunden.</figcaption>
+  </figure>
+
+  <section id="vorher" aria-labelledby="t-vorher">
+    <div class="lesen">
+      <h2 id="t-vorher">Vorher: acht Werkzeuge und ich als Klebstoff</h2>
+      <p>Bis zum Sommer 2026 lief jede Hochzeit durch acht verschiedene Stellen. Die Anfrage kam per Mail, den Kalender prüfte ich von Hand, die Antwort kam aus einer Vorlage, brauchte aber jedes Mal noch Änderungen von Hand. Den Kalender pflegte ich komplett selbst: erst die Reservierung eintragen, nach der Buchung umbenennen, Uhrzeiten nachtragen und bei einer Absage alles wieder rausnehmen. Im Vorgespräch schrieb ich meine Notizen in eine Google-Docs-Vorlage oder sogar auf Papier. Ablaufplan und Wünsche, die später kamen, landeten irgendwo, mal in einer Mail, mal in einer Notiz, je nachdem, wo sie gerade ankamen. Den Vertrag baute ich in Canva, passte ihn in Docfly an und schickte ihn per Mail los. Ob jemand antwortet, hielt ich in HubSpot nach, den Umsatz in einer Google-Tabelle, die Rechnung schrieb ich in Lexware, und den Kundenordner legte ich im Finder selbst an.</p>
+      <p>Jedes Werkzeug für sich war in Ordnung. Das Problem war, dass <em>ich</em> die Verbindung zwischen ihnen war. Wenn ich etwas vergessen habe, hat es niemand gemerkt. Ich hatte ständig das Gefühl, keine Übersicht zu haben und alles selbst nachhalten zu müssen. Und irgendwann steckte so viel Zeit in der Kundenkommunikation, dass sich die Gage kaum noch lohnte.</p>
+    </div>
+  </section>
+
+  <section id="heute" aria-labelledby="t-heute">
+    <div class="lesen">
+      <h2 id="t-heute">Heute: ein Programm, ein Fenster</h2>
+      <p>Heute öffne ich morgens ein einziges Programm, DJ Tools. Links stehen Dashboard, Übersicht, Kalender und Finanzen. Jeder Schritt einer Buchung läuft dort durch, und meistens ist er schon erledigt, wenn ich hinschaue.</p>
+    </div>
+
+    <div class="schale weit">
+      <table class="vergleich">
+        <thead>
+          <tr><th scope="col">Schritt</th><th scope="col">Vorher</th><th scope="col">Heute in DJ Tools</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Anfrage erkennen</th><td class="vorher" data-wort="Vorher">Postfach selbst durchsehen</td><td class="heute" data-wort="Heute">Der Postfach-Scan erkennt neue Anfragen von selbst und legt das Event mit Datum, Location, Gästezahl und Anfahrt an. Abtippen muss ich nichts mehr.</td></tr>
+          <tr><th scope="row">Erstantwort</th><td class="vorher" data-wort="Vorher">Vorlage, jedes Mal von Hand anpassen</td><td class="heute" data-wort="Heute">Ein Antwortentwurf in meinem Ton liegt schon in Gmail und geht auf die Anfrage ein. Ich lese ihn, ändere selten noch etwas und schicke ihn ab.</td></tr>
+          <tr><th scope="row">Termin freihalten</th><td class="vorher" data-wort="Vorher">Kalender von Hand</td><td class="heute" data-wort="Heute">Sobald meine Antwort raus ist, steht der Tag als Reservierung im Google-Kalender. Bei einer Buchung wird daraus der Gig mit Uhrzeit, bei einer Absage verschwindet er wieder.</td></tr>
+          <tr><th scope="row">Vorgespräch</th><td class="vorher" data-wort="Vorher">Papier oder Google Doc</td><td class="heute" data-wort="Heute">Ich schreibe direkt ins Event: Notizen, Ablaufplan, Musikwünsche und das Angebot im Preisrechner. Was später dazukommt, landet am selben Ort.</td></tr>
+          <tr><th scope="row">Vertrag</th><td class="vorher" data-wort="Vorher">Canva bauen, in Docfly anpassen</td><td class="heute" data-wort="Heute">Ein Klick in der Notiz baut den fertigen Vertrag mit Namen, Datum, Ablauf und Preisen. Ich prüfe ihn nur noch und schicke ihn direkt aus dem Programm.</td></tr>
+          <tr><th scope="row">Rücklauf</th><td class="vorher" data-wort="Vorher">PDF öffnen, Häkchen prüfen</td><td class="heute" data-wort="Heute">DJ Tools liest den unterschriebenen Vertrag, prüft die angekreuzten Leistungen und trägt das Event als gebucht ein. Die Bestätigungsmail liegt danach schon als Entwurf bereit.</td></tr>
+          <tr><th scope="row">Überblick</th><td class="vorher" data-wort="Vorher">HubSpot und Gedächtnis</td><td class="heute" data-wort="Heute">Die Übersicht zeigt jedes Event mit Status und Frist. Das Dashboard sagt mir jeden Morgen, wer eine Erinnerung braucht und was als Nächstes dran ist.</td></tr>
+          <tr><th scope="row">Kundenordner</th><td class="vorher" data-wort="Vorher">Im Finder anlegen</td><td class="heute" data-wort="Heute">Der Ordner entsteht mit dem ersten Dokument, Vertrag und Rechnung landen von selbst darin. An der Ordnerfarbe sehe ich im Finder sofort, ob gebucht, offen oder abgesagt.</td></tr>
+          <tr><th scope="row">Rechnung</th><td class="vorher" data-wort="Vorher">Lexware</td><td class="heute" data-wort="Heute">Die Rechnung übernimmt die Positionen aus dem unterschriebenen Vertrag, Nummer und Ablage passieren von selbst. Firmen bekommen sie als E-Rechnung, alle mit QR-Code zum Bezahlen.</td></tr>
+          <tr><th scope="row">Umsatz</th><td class="vorher" data-wort="Vorher">Google-Tabelle</td><td class="heute" data-wort="Heute">Die Finanzen rechnen sich aus den Rechnungen: Umsatz, Umsatzsteuer und wie weit ich vom Jahresziel weg bin. Zahlungen vom Konto werden mit den Rechnungen abgeglichen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="bild bild-quer weit">
+      <a class="bild-rahmen" href="assets/img/uebersicht.webp">
+        <img src="assets/img/uebersicht.webp" width="2400" height="1500" loading="lazy" alt="Die Übersicht in DJ Tools: eine Zeile je Event mit Datum, Namen, Status und Frist für die Rückmeldung. Ein überfälliger Vertrag ist rot markiert.">
+      </a>
+      <figcaption>Die Übersicht: jedes Event mit Status und Frist.</figcaption>
+    </figure>
+  </section>
+
+  <section id="zeit" aria-labelledby="t-zeit">
+    <div class="lesen">
+      <h2 id="t-zeit">Zeit: 50 bis 60 Stunden im Jahr</h2>
+      <p>Ich habe vier Schritte gestoppt, und zwar so, wie ich sie konzentriert und schnell erledigt habe. Eine Erstanfrage zu beantworten dauerte 10 Minuten, ein Vorgespräch nachzutragen 12, ein Vertrag 9 und eine Rechnung 5. Hochgerechnet auf rund 120 Anfragen, 60 Vorgespräche, 55 Verträge und 40 Rechnungen im Jahr waren das knapp 44 Stunden. Heute brauche ich für dieselben Schritte geschätzt 8.</p>
+      <p>Das sind 36 Stunden weniger im Jahr, ungefähr drei komplette Hochzeitstage mit Aufbau und Anfahrt. Und das ist die vorsichtige Rechnung. An normalen Tagen mit Unterbrechungen war ich langsamer, da sind es schon eher 50 Stunden. Dazu kommt alles, was ich gar nicht erst gestoppt habe, weil es einfach weggefallen ist: Kalendereinträge, Ordner anlegen, Rücklauf prüfen, Nachfassen, Umsatzliste pflegen, Kontoauszüge abhaken. Damit lande ich bei 50 bis 60 Stunden im Jahr, also eher fünf Hochzeitstage. Die Zeiten für heute sind meine Schätzung.</p>
+    </div>
+  </section>
+
+  <section id="geld" aria-labelledby="t-geld">
+    <div class="lesen">
+      <h2 id="t-geld">Geld: zwei Abos weniger</h2>
+      <table class="zahlen">
+        <thead>
+          <tr><th scope="col">Abo</th><th scope="col">Wofür</th><th scope="col" class="betrag">Kosten</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Canva Pro</th><td class="wofuer">Vertragsvorlage</td><td class="betrag">12,00 € im Monat</td></tr>
+          <tr><th scope="row">Lexware</th><td class="wofuer">Rechnungen</td><td class="betrag">14,16 € im Monat</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Zusammen</th><td colspan="2" class="betrag"><span>26,16 € im Monat,</span> <span>313,92 € im Jahr</span></td></tr>
+        </tfoot>
+      </table>
+      <p>Docfly und HubSpot habe ich kostenlos genutzt, da fällt also nichts weg. Ehrlich gesagt sind die Abos aber nicht der Punkt. DJ Tools läuft mit einem Abo für die KI Claude, und das kostet mehr als Canva und Lexware zusammen. Der Gewinn ist die Zeit, und dass mir nichts mehr durchrutscht: Eine einzige zusätzliche Buchung im Jahr bezahlt das Ganze mehrfach.</p>
+    </div>
+  </section>
+
+  <section id="scan" aria-labelledby="t-kann">
+    <div class="weit">
+      <h2 id="t-kann">Was DJ Tools kann</h2>
+      <div class="scan">
+        <div>
+          <h3>Der Postfach-Scan</h3>
+          <p>Das Herzstück. Zwischen 7 und 23 Uhr liest DJ Tools alle halbe Stunde mein Geschäftspostfach, auch die Mails, die ich selbst geschickt habe. Jede Mail wird einem Event zugeordnet und eingeordnet: neue Anfrage, Weiterempfehlung, gebuchtes Vorgespräch, Vertrag verschickt, Vertrag zurück, Rückfrage, Absage.</p>
+          <p>Bei einer neuen Anfrage passiert dann Folgendes von selbst:</p>
+          <ol class="schritte">
+            <li>Das Event wird angelegt, mit Namen, Datum, Location, Gästezahl und woher der Kontakt kam.</li>
+            <li>Die Anfahrt wird berechnet und gleich in den Preisrechner eingetragen.</li>
+            <li>Ist das Datum frei, liegt ein Antwortentwurf in meinem Ton in Gmail. Ist es belegt, liegt dort eine freundliche Absage.</li>
+            <li>Sobald ich geantwortet habe, wird der Tag im Kalender als unverbindlich reserviert eingetragen.</li>
+            <li>Ich bekomme eine Mitteilung auf dem Mac und sehe beim Öffnen „Neu seit deinem letzten Besuch“.</li>
+          </ol>
+          <p>Der Scan schickt nie selbst eine Mail. Er vergleicht aber seinen Entwurf mit dem, was ich wirklich geschickt habe, und lernt daraus, wie ich schreibe.</p>
+        </div>
+        <figure class="bild">
+          <span class="bild-rahmen">
+            <img src="assets/img/neu.webp" width="1052" height="784" loading="lazy" alt="Die Karte „Neu seit deinem letzten Besuch“: eine neue Anfrage mit fertigem Antwort-Entwurf, ein gebuchtes Gespräch und eine Rückfrage zum Vertrag.">
+          </span>
+          <figcaption>Was der Scan seit dem letzten Öffnen gefunden hat.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="funktionen" aria-labelledby="t-funktionen">
+    <div class="weit">
+      <h3 id="t-funktionen">Weitere Funktionen</h3>
+      <dl class="funktionen">
+        <div class="funktion">
+          <dt>Vom Gespräch zum Vertrag</dt>
+          <dd>Ich schreibe im Vorgespräch direkt in die Notiz, mit Ablaufplan und Preisrechner. Ein Klick macht daraus den Vertrag mit allen Daten und Preisen.</dd>
+          <figure class="bild bild-quer">
+            <a class="bild-rahmen" href="assets/img/notiz-formular.webp">
+              <img src="assets/img/notiz-formular.webp" width="2400" height="1500" loading="lazy" alt="Die Notiz eines Events: der Ablaufplan als freier Text, darunter zeigt DJ Tools, welche Uhrzeiten es daraus gelesen hat, dann Technik und Musik.">
+            </a>
+            <figcaption>Die Notiz. Unter dem Ablaufplan steht, was DJ Tools daraus gelesen hat.</figcaption>
+          </figure>
+        </div>
+        <div class="funktion">
+          <dt>Rücklauf</dt>
+          <dd>Kommt der unterschriebene Vertrag zurück, liest DJ Tools die PDF, prüft die angekreuzten Leistungen und trägt das Event als gebucht ein. Die Bestätigungsmail liegt als Entwurf bereit, und aus der Reservierung im Kalender wird die Buchung mit Abfahrtszeit.</dd>
+        </div>
+        <div class="funktion">
+          <dt>Dashboard</dt>
+          <dd>Eine Zu-tun-Liste pro Kunde. Wer nicht auf den Vertrag antwortet, wer einen Final-Check braucht, wo noch die Rechnung fehlt.</dd>
+        </div>
+        <div class="funktion">
+          <dt>Kundenordner</dt>
+          <dd>Jedes Event hat seinen Ordner im Finder, mit Vertrag, Rechnung und einer Steckbrief-Datei. Die Farbe zeigt den Status.</dd>
+        </div>
+        <div class="funktion">
+          <dt>Kalender</dt>
+          <dd>Monat und Woche, meine Gigs und Vorgespräche, private Termine blass dahinter. DJ Tools gleicht ihn mit Google ab und meldet, was nicht passt.</dd>
+          <figure class="bild bild-quer">
+            <a class="bild-rahmen" href="assets/img/kalender.webp">
+              <img src="assets/img/kalender.webp" width="2400" height="1500" loading="lazy" alt="Der Kalender in der Monatsansicht: gebuchte Events als gefüllte Messing-Marken, Erstgespräche mit Uhrzeit, private Termine blass.">
+            </a>
+            <figcaption>Der Kalender im Monat.</figcaption>
+          </figure>
+        </div>
+        <div class="funktion">
+          <dt>Rechnungen und Finanzen</dt>
+          <dd>Die Rechnung entsteht aus dem unterschriebenen Vertrag, auf Wunsch als E-Rechnung und mit QR-Code zum Bezahlen. Storno, Mahnung und Kontoabgleich sind dabei, dazu Umsatz, Umsatzsteuer und Jahresziel auf einen Blick.</dd>
+          <figure class="bild bild-quer">
+            <a class="bild-rahmen" href="assets/img/finanzen.webp">
+              <img src="assets/img/finanzen.webp" width="2400" height="1254" loading="lazy" alt="Die Finanzen: Jahresumsatz netto, der Stand zum Jahresziel als Balken und die Einnahmen je Monat als Kurve.">
+            </a>
+            <figcaption>Die Finanzen, hier mit erfundenen Zahlen.</figcaption>
+          </figure>
+        </div>
+        <div class="funktion">
+          <dt>Mails aus dem Programm</dt>
+          <dd>Vorlagen in meinem Ton für Vertrag, Erinnerung, Bestätigung und Danke-Mail. Sie gehen mit Anhang als Antwort in den richtigen Mailverlauf.</dd>
+        </div>
+        <div class="funktion">
+          <dt>Assistent im Chat</dt>
+          <dd>Ich frage zum Beispiel „Wer hat noch nicht unterschrieben?“ oder „Mach die Rechnung für Samstag fertig“. Alles, was Geld oder Kunden betrifft, muss ich vorher bestätigen.</dd>
+          <figure class="bild bild-quer">
+            <a class="bild-rahmen" href="assets/img/chat.webp">
+              <img src="assets/img/chat.webp" width="2400" height="1500" loading="lazy" alt="Der Chat rechts neben dem Dashboard: auf die Frage „Wer hat noch nicht unterschrieben?“ listet der Assistent drei offene Verträge auf und bereitet eine Erinnerung vor.">
+            </a>
+            <figcaption>Der Chat sitzt rechts neben allem anderen.</figcaption>
+          </figure>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="vorzimmer" aria-labelledby="t-vorzimmer">
+    <div class="lesen">
+      <h2 id="t-vorzimmer">Habe ich mir ein digitales Vorzimmer gebaut?</h2>
+      <p class="gross">Ja. Ein gutes Vorzimmer öffnet die Post, sortiert sie, trägt Termine ein, legt Akten an, legt Antworten zur Unterschrift hin und erinnert an das, was liegen geblieben ist. Genau das macht DJ Tools jeden Tag für mich.</p>
+      <p>Wie in einem echten Vorzimmer entscheide ich trotzdem selbst. Keine Mail geht ohne meinen Klick raus, und keinen Preis und keinen Status ändert das Programm, ohne dass ich ihn sehe. Telefonieren, verhandeln und das Bauchgefühl beim Preis bleiben bei mir. Das ist auch gut so: Meine Kunden buchen mich, nicht ein Programm.</p>
+      <p>Der Unterschied zu vorher ist das Gefühl beim Aufmachen. Früher hat das Postfach mir gesagt, was zu tun ist, heute sagt es mir das Dashboard, und die Vorarbeit ist schon gemacht.</p>
+    </div>
+  </section>
+
+  <section id="kollegen" class="schluss" aria-labelledby="t-kollegen">
+    <div class="lesen">
+      <h2 id="t-kollegen">Was das für andere DJs heißen kann</h2>
+      <p>Ich habe bei null angefangen und jeden Schritt an echten Buchungen von echten Kunden ausprobiert, mit allen Umwegen, die dazugehören. Wer mit mir einsteigt, muss diese Umwege nicht mehr gehen. Ich kann dieses digitale Vorzimmer auch gerne für Kollegen einrichten, passend zu ihren Abläufen, ihren Preisen und ihrem Ton.</p>
+    </div>
+
+    <figure class="bild bild-quer weit">
+      <a class="bild-rahmen" href="assets/img/notiz.webp">
+        <img src="assets/img/notiz.webp" width="2400" height="1500" loading="lazy" alt="Der Kopf der Notiz in DJ Tools: die Bildmarke TIM, die Überschrift „DJ Meeting-Notizen“ und eine gezeichnete Schallplatte mit der Bildmarke auf dem Etikett.">
+      </a>
+    </figure>
+
+    <footer class="fuss weit">
+      <svg viewBox="0 0 630 238" role="img" aria-label="TIM"><use href="#tim-marke"/></svg>
+      <p>Tim Matthiä, November 2026. Die Bilder zeigen Beispieldaten, keine echten Kunden und keine echten Umsätze.</p>
+      <nav aria-label="Rechtliches">
+        <a href="https://djtimmatthiae.com/impressum.html" rel="noopener">Impressum</a>
+        <a href="https://djtimmatthiae.com/datenschutz.html" rel="noopener">Datenschutz</a>
+      </nav>
+    </footer>
+  </section>
+
+</main>
+
+<script>
+  // Der Menüpunkt des Abschnitts, der gerade gelesen wird, ist markiert (wie der aktive Bereich im Programm).
+  (function () {
+    var punkte = Array.prototype.slice.call(document.querySelectorAll(".menue-eintrag"));
+    var ziele = punkte.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    var aktiv = -1;
+    function setzen() {
+      var grenze = window.innerHeight * 0.38, treffer = 0;
+      for (var i = 0; i < ziele.length; i++) { if (ziele[i] && ziele[i].getBoundingClientRect().top <= grenze) treffer = i; }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) treffer = ziele.length - 1;
+      if (treffer === aktiv) return;
+      aktiv = treffer;
+      punkte.forEach(function (a, i) { if (i === aktiv) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    }
+    var wartet = false;
+    window.addEventListener("scroll", function () {
+      if (wartet) return;
+      wartet = true;
+      requestAnimationFrame(function () { wartet = false; setzen(); });
+    }, { passive: true });
+    window.addEventListener("resize", setzen);
+    setzen();
+  })();
+
+  // Telefon: Breite Bilder lassen sich seitlich wischen. Sie starten rechts neben der Menüspalte
+  // des Programms, damit zuerst der Inhalt zu sehen ist.
+  (function () {
+    function ausrichten() {
+      document.querySelectorAll(".bild-quer .bild-rahmen").forEach(function (r) {
+        var bild = r.querySelector("img");
+        if (bild && r.scrollWidth > r.clientWidth + 4 && !r.dataset.gewischt) r.scrollLeft = Math.round(bild.clientWidth * 0.155);
+      });
+    }
+    document.querySelectorAll(".bild-quer .bild-rahmen").forEach(function (r) {
+      r.addEventListener("touchstart", function () { r.dataset.gewischt = "1"; }, { passive: true });
+    });
+    window.addEventListener("load", ausrichten);
+    ausrichten();
+  })();
+</script>
+</body>
+</html>
